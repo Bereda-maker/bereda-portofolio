@@ -6,8 +6,8 @@ import { useState } from 'react';
 import { NAV, SITE } from '@/data/content';
 import ThemeToggle from '@/components/ThemeToggle';
 
-const desktopLink = 'inline-flex items-center rounded-full px-2.5 py-2 font-display text-[.76rem] font-semibold text-muted transition hover:bg-panel hover:text-ink';
-const menuSummary = 'inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-2.5 py-2 font-display text-[.76rem] font-semibold text-muted transition hover:bg-panel hover:text-ink [&::-webkit-details-marker]:hidden';
+const desktopLink = 'inline-flex items-center rounded-full px-2 py-1.5 font-display text-[.7rem] font-semibold text-muted transition hover:bg-panel hover:text-ink 2xl:px-2.5 2xl:py-2 2xl:text-[.76rem]';
+const menuSummary = 'inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-2 py-1.5 font-display text-[.7rem] font-semibold text-muted transition hover:bg-panel hover:text-ink 2xl:px-2.5 2xl:py-2 2xl:text-[.76rem] [&::-webkit-details-marker]:hidden';
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,19 +15,19 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 bg-paper/80 py-3 backdrop-blur-xl">
       <div className="wrap">
-        <nav aria-label="Primary" className={`relative flex flex-wrap items-center justify-between gap-3 px-3 py-2 sm:px-4 ${menuOpen ? 'rounded-3xl border border-transparent bg-transparent shadow-none' : 'rounded-full border border-rule bg-card/90 shadow-soft'}`}>
-          <Link href="/#top" className="group flex min-w-0 items-center px-2 font-display text-[1rem] font-semibold tracking-tight" onClick={() => setMenuOpen(false)}>
+        <nav aria-label="Primary" className={`relative flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 sm:px-3 lg:flex-nowrap lg:gap-1.5 lg:px-3.5 2xl:gap-3 2xl:px-4 ${menuOpen ? 'rounded-3xl border border-transparent bg-transparent shadow-none' : 'rounded-full border border-rule bg-card/90 shadow-soft'}`}>
+          <Link href="/#top" className="group flex min-w-0 shrink-0 items-center px-1.5 font-display text-[.95rem] font-semibold tracking-tight 2xl:px-2 2xl:text-[1rem]" onClick={() => setMenuOpen(false)}>
             <span className="truncate">{SITE.name}</span>
           </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <ul className="hidden items-center gap-0.5 lg:flex">
+          <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-1.5 2xl:gap-2">
+            <ul className="hidden min-w-0 items-center gap-0 lg:flex">
               {NAV.map((item) => <li key={item.label}>
                 {item.items ? <details className="group relative">
                   <summary className={menuSummary}>{item.label}<ChevronDown size={13} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary>
                   <ul className="absolute left-0 top-full z-50 mt-2 min-w-64 rounded-2xl border border-rule bg-card p-2 font-display text-[.88rem] shadow-soft">
                     {item.items.map((child) => <li key={child.href}><Link href={child.href} className="block rounded-xl px-4 py-3 text-muted transition hover:bg-panel hover:text-ink">{child.label}</Link></li>)}
                   </ul>
-                </details> : <Link href={item.href || '/'} className={item.label === 'Appointment' ? 'btn btn-primary !inline-flex !gap-1.5 !px-3 !py-2 !text-[.75rem]' : desktopLink}>
+                </details> : <Link href={item.href || '/'} className={item.label === 'Appointment' ? 'btn btn-primary !inline-flex !gap-1 !px-2.5 !py-1.5 !text-[.7rem] 2xl:!gap-1.5 2xl:!px-3 2xl:!py-2 2xl:!text-[.75rem]' : desktopLink}>
                   {item.label === 'Appointment' && <CalendarDays size={13} aria-hidden="true" />}{item.label}
                 </Link>}
               </li>)}
