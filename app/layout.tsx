@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/newsreader';
 import './globals.css';
+import './mentorship.css';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bereda-portofolio.onrender.com';
 const TITLE = 'Bereda Wako — From idea to shipped product';

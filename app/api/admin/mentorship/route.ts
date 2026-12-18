@@ -6,7 +6,7 @@ import { isAdminRequest } from '@/lib/auth';
 import { isSameOrigin } from '@/lib/same-origin';
 import { writeAuditEvent } from '@/lib/services/audit-log';
 import { buildUsageLedgerEntry, calculateMentorshipPrice } from '@/lib/services/mentorship';
-import { mentorshipProfiles, mentorshipSessions, mentorshipUsageLedger } from '@/lib/schema';
+import { mentorshipApplications, mentorshipProfiles, mentorshipSessions, mentorshipUsageLedger } from '@/lib/schema';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,6 +33,7 @@ const Action = z.discriminatedUnion('action', [
   z.object({ action: z.literal('complete_session'), sessionId: z.coerce.number().int().positive(), actualMinutes: z.number().int().positive().max(1440) }),
   z.object({ action: z.literal('cancel_session'), sessionId: z.coerce.number().int().positive() }),
   z.object({ action: z.literal('grant_allowance'), profileId: z.coerce.number().int().positive(), menteeEmail: z.string().trim().email().max(200), minutes: z.number().int().positive().max(100_000), note: z.string().trim().max(500).optional().default('') }),
+  z.object({ action: z.literal('update_application'), applicationId: z.coerce.number().int().positive(), status: z.enum(['pending', 'reviewing', 'approved', 'rejected', 'waitlisted']), privateNotes: z.string().trim().max(4000).optional().default('') }),
 ]);
 
 function buildBalances(profiles: Array<typeof mentorshipProfiles.$inferSelect>, sessions: Array<typeof mentorshipSessions.$inferSelect>, ledger: Array<typeof mentorshipUsageLedger.$inferSelect>) {
@@ -63,12 +64,13 @@ export async function GET() {
   if (!(await isAdminRequest())) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   try {
     const { db } = await import('@/lib/db');
-    const [profiles, sessions, ledger] = await Promise.all([
+    const [profiles, sessions, ledger, applications] = await Promise.all([
       db.select().from(mentorshipProfiles).orderBy(asc(mentorshipProfiles.name)),
       db.select().from(mentorshipSessions).orderBy(desc(mentorshipSessions.startsAt)).limit(500),
       db.select().from(mentorshipUsageLedger).orderBy(desc(mentorshipUsageLedger.createdAt)),
+      db.select().from(mentorshipApplications).orderBy(desc(mentorshipApplications.createdAt)).limit(250),
     ]);
-    return NextResponse.json({ profiles, sessions, ledger: ledger.slice(0, 150), balances: buildBalances(profiles, sessions, ledger) });
+    return NextResponse.json({ profiles, sessions, ledger: ledger.slice(0, 150), applications, balances: buildBalances(profiles, sessions, ledger) });
   } catch (error) {
     console.error('[admin/mentorship] load failed', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Mentorship data could not be loaded. Confirm the database connection and migrations, then retry.' }, { status: 503 });
@@ -144,6 +146,13 @@ export async function POST(request: NextRequest) {
       });
       await writeAuditEvent({ action: 'mentorship_allowance_granted', entityType: 'mentorship_usage_ledger', after: { profileId: profile.id, minutes: entry.minutes, entryType: entry.entryType }, requestId: request.headers.get('x-request-id') });
       return NextResponse.json({ ok: true }, { status: 201 });
+    }
+
+    if (input.action === 'update_application') {
+      const [application] = await db.update(mentorshipApplications).set({ status: input.status, privateNotes: input.privateNotes || null, updatedAt: new Date() }).where(eq(mentorshipApplications.id, input.applicationId)).returning();
+      if (!application) throw new RouteError(404, 'Mentorship application not found.');
+      await writeAuditEvent({ action: `mentorship_application_${input.status}`, entityType: 'mentorship_application', entityId: application.id, after: { status: application.status } });
+      return NextResponse.json({ application });
     }
 
     if (input.action === 'complete_session') {

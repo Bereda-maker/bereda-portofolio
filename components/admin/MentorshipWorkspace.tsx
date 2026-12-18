@@ -7,7 +7,8 @@ type Profile = { id: number; name: string; email: string | null; bio: string | n
 type Session = { id: number; profileId: number; menteeEmail: string; status: string; startsAt: string; endsAt: string | null; plannedMinutes: number; actualMinutes: number | null; rateCentsPerMinute: number; totalCents: number; externalReference: string | null; notes: string | null };
 type Balance = { profileId: number; mentorName: string; menteeEmail: string; grantedMinutes: number; usedMinutes: number; remainingMinutes: number; recordedCents: number };
 type Ledger = { id: number; profileId: number; sessionId: number | null; menteeEmail: string; minutes: number; amountCents: number; entryType: string; metadata: Record<string, unknown>; createdAt: string };
-type Data = { profiles: Profile[]; sessions: Session[]; balances: Balance[]; ledger: Ledger[] };
+type Application = { id: number; fullName: string; email: string; country: string; category: string; topics: string[]; experienceLevel: string; goals: string; status: string; createdAt: string; privateNotes: string | null };
+type Data = { profiles: Profile[]; sessions: Session[]; balances: Balance[]; ledger: Ledger[]; applications: Application[] };
 
 type MentorForm = { name: string; email: string; bio: string; specialties: string; timezone: string; rate: string; isActive: boolean };
 const blankMentor: MentorForm = { name: '', email: '', bio: '', specialties: '', timezone: 'UTC', rate: '0', isActive: true };
@@ -108,6 +109,12 @@ export default function MentorshipWorkspace() {
   return <div className="grid gap-6">
     {error && <div className="admin-error">{error}</div>}
     {notice && <div className="admin-notice text-sm">{notice}</div>}
+
+    <section className="admin-card p-5 sm:p-6">
+      <div className="admin-section-heading"><GraduationCap size={18} /> Incoming applications</div>
+      <p className="mb-4 text-sm text-[color:var(--admin-muted)]">Review goals and approve applicants before enabling any mentorship booking or free-hour allocation.</p>
+      {data.applications?.length ? <div className="grid gap-3">{data.applications.map((application) => <article key={application.id} className="admin-list-item"><div className="flex flex-wrap items-start justify-between gap-3"><div><strong>{application.fullName}</strong><p className="text-sm text-[color:var(--admin-muted)]">{application.email} · {application.country} · {application.category} · {application.experienceLevel}</p><p className="mt-2 text-sm">{application.goals}</p><p className="mt-1 text-xs text-[color:var(--admin-muted)]">Topics: {application.topics.join(', ')}</p></div><span className={`chip ${application.status === 'approved' ? 'on' : ''}`}>{application.status}</span></div><div className="mt-3 flex flex-wrap gap-2 border-t border-[color:var(--admin-border)] pt-3">{(['reviewing', 'approved', 'waitlisted', 'rejected'] as const).map((status) => <button key={status} type="button" className="admin-button-secondary" disabled={busy === `application-${application.id}-${status}`} onClick={() => { void submit({ action: 'update_application', applicationId: application.id, status, privateNotes: application.privateNotes || '' }, `Application marked ${status}.`); }}>{status}</button>)}</div></article>)}</div> : <div className="admin-card p-4 text-sm text-[color:var(--admin-muted)]">No mentorship applications yet.</div>}
+    </section>
 
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {[

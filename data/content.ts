@@ -83,6 +83,7 @@ export const NAV: NavigationItem[] = [
     { label: 'Video', href: '/videos' },
   ] },
   { label: 'Contact', href: '/#contact' },
+  { label: 'Mentorship', href: '/mentorship' },
   { label: 'Appointment', href: '/book' },
 ];
 
